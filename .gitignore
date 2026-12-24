@@ -1,0 +1,45 @@
+# MSVC Build Artifacts
+Release/
+Debug/
+x64/
+*.obj
+*.pch
+*.pdb
+*.iobj
+*.ipdb
+*.tlog
+*.recipe
+*.res
+*.log
+*.lastbuildstate
+*.unsuccessfulbuild
+*.FileListAbsolute.txt
+
+# Visual Studio temp files
+.vs/
+*.suo
+*.user
+*.ncb
+*.opensdf
+*.sdf
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Montage Pipeline local review images
+montage_pipeline/review/
+montage_pipeline/mlt/
+montage_pipeline/task_packs/
+montage_pipeline/factory_state.json
+__pycache__/
+*.pyc
+
+# Release distribution packages & Web Task doc/video packs
+release_packages/
+web_task_docs_pack/
+
+# Excluded private/external AA datasets (public repository guard)
+montage_pipeline/inbox/
+montage_pipeline/outbox/
+montage_pipeline/dataset/
