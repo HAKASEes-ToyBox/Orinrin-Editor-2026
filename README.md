@@ -1,5 +1,7 @@
 # Orinrin Editor 2026
 
+![Orinrin Editor 2026](./docs/thumbnail_1280x720.png)
+
 アスキーアートストーリーエディタ **「Orinrin Editor」** を基盤とした、**2026年クリスマス特別公開版**（非公式派生・機能拡張プロジェクト）です。
 
 ---
@@ -103,6 +105,11 @@ MSBuild.exe OrinrinEditor.sln /p:Configuration=Release /p:Platform=Win32 /p:Plat
 
 ## 変更履歴・ドキュメント
 
+- **[OrinrinEditor2026_Manual.md](./docs/OrinrinEditor2026_Manual.md)** — 一般ユーザー向け公式ユーザーマニュアル（Markdown版）
+- **[OrinrinEditor2026_Manual.html](./docs/OrinrinEditor2026_Manual.html)** — 一般ユーザー向け公式ユーザーマニュアル（単一HTML・図解入り）
+- **[OrinrinEditor2026_Intro.mp4](./docs/OrinrinEditor2026_Intro.mp4)** — 機能紹介動画（フルHD 1920×1080 / 2分30秒 / BGM・字幕付き）
+- **[OrinrinEditor2026_Intro.srt](./docs/OrinrinEditor2026_Intro.srt)** / **[video_storyboard_and_script.md](./docs/video_storyboard_and_script.md)** — 紹介動画の字幕ファイル＆絵コンテ・ナレーション台本
+- **[RELEASE_NOTES_AND_SNS.md](./docs/RELEASE_NOTES_AND_SNS.md)** — リリースノート・告知文まとめ
 - [CHANGELOG_2026.md](./CHANGELOG_2026.md) — 2026年版の変更履歴まとめ
 - [2024_高速化改修について.txt](./2024_高速化改修について.txt) — ベースとなった 2024年 v3 高速化改修の一次資料
 - [OrinrinEditor_Design_and_Maintenance_Guide.md](./OrinrinEditor_Design_and_Maintenance_Guide.md) — 内部アーキテクチャ・設計手引き書

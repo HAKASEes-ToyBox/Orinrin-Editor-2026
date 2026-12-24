@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orinrin Editor 2026 公式ユーザーマニュアル（2026年クリスマス特別公開版）</title>
+<style>
+  :root {
+    --bg: #FFFFF2;
+    --surface: #FFFDF6;
+    --ink: #23221F;
+    --muted: #5C594F;
+    --line: #CFC9B4;
+    --pine: #1E4D3B;
+    --pine-soft: #E8F1EC;
+    --berry: #A9323E;
+    --berry-soft: #FCEEEF;
+    --gold: #B68A2D;
+    --gold-soft: #FBF4E1;
+    --eye: #99CCFF;
+    --hair: #98FB98;
+    --mouth: #FFB6C1;
+    --face: #FFDAB9;
+    --body: #FFE484;
+    --other: #D8B4FE;
+    --nose: #F5C7A9;
+    --skip: #D8D8D8;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans CJK JP", "Meiryo", sans-serif;
+    line-height: 1.72;
+    font-size: 15px;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    min-height: 100vh;
+  }
+  aside.toc {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    background: #F7F4E4;
+    border-right: 1px solid var(--line);
+    padding: 24px 18px;
+  }
+  .brand {
+    border-left: 4px solid var(--pine);
+    padding-left: 10px;
+    margin-bottom: 18px;
+  }
+  .brand h1 {
+    font-size: 18px;
+    margin: 0 0 2px;
+    color: var(--pine);
+    line-height: 1.3;
+  }
+  .brand p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  aside.toc nav a {
+    display: block;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 13.5px;
+    padding: 5px 8px;
+    border-radius: 5px;
+    margin: 2px 0;
+  }
+  aside.toc nav a:hover {
+    background: var(--pine-soft);
+    color: var(--pine);
+  }
+  aside.toc nav a.sub {
+    padding-left: 20px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .toc-badge {
+    margin-top: 20px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  main {
+    max-width: 960px;
+    padding: 36px 42px 72px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .hero {
+    background: linear-gradient(135deg, #1E4D3B 0%, #243C54 100%);
+    color: #FFFFF6;
+    border-radius: 14px;
+    padding: 28px 32px;
+    margin-bottom: 28px;
+    border: 2px solid #C49A3A;
+    box-shadow: 0 6px 20px rgba(30, 77, 59, 0.14);
+  }
+  .hero .kicker {
+    display: inline-block;
+    background: rgba(255, 255, 242, 0.16);
+    border: 1px solid rgba(255, 228, 132, 0.5);
+    color: #FFE484;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+  .hero h2 {
+    margin: 0 0 8px;
+    font-size: 30px;
+    border: none;
+    padding: 0;
+    color: #FFFFF6;
+  }
+  .hero p {
+    margin: 0;
+    color: #E8F1EC;
+    font-size: 14.5px;
+  }
+  section {
+    margin-bottom: 42px;
+  }
+  h2 {
+    font-size: 22px;
+    color: var(--pine);
+    border-bottom: 2px solid var(--pine);
+    padding-bottom: 6px;
+    margin: 34px 0 14px;
+  }
+  h3 {
+    font-size: 17.5px;
+    color: var(--ink);
+    margin: 24px 0 10px;
+    padding: 4px 10px;
+    border-left: 4px solid var(--gold);
+    background: var(--gold-soft);
+    border-radius: 0 4px 4px 0;
+  }
+  .callout {
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin: 14px 0;
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .callout.respect {
+    background: var(--pine-soft);
+    border-color: #9BBCAE;
+    border-left: 5px solid var(--pine);
+  }
+  .callout.policy {
+    background: var(--berry-soft);
+    border-color: #DFA8AE;
+    border-left: 5px solid var(--berry);
+  }
+  .callout.warn {
+    background: var(--gold-soft);
+    border-color: #DFC989;
+    border-left: 5px solid var(--gold);
+  }
+  .callout strong.label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 14px;
+  }
+  .diagram-box {
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px;
+    margin: 14px 0 18px;
+    overflow-x: auto;
+  }
+  .diagram-box svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 820px;
+    margin: 0 auto;
+  }
+  .caption {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0 18px;
+    font-size: 13.8px;
+    background: #FFFFFF;
+  }
+  th, td {
+    border: 1px solid var(--line);
+    padding: 8px 11px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #F1EDE0;
+    color: var(--pine);
+    font-weight: 700;
+  }
+  code, kbd {
+    font-family: "Noto Sans Mono CJK JP", "Consolas", "MeiryoKe_Gothic", monospace;
+    font-size: 13px;
+  }
+  code {
+    background: #F0ECE0;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  kbd {
+    background: #FFFFFF;
+    border: 1px solid #B5B09E;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 12px;
+  }
+  pre {
+    background: #23221F;
+    color: #FFFFF2;
+    padding: 14px 16px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 13px;
+  }
+  pre.aa {
+    background: #FFFFF6;
+    color: #111;
+    border: 1px solid var(--line);
+    font-family: "MS PGothic", "Mona", "Noto Sans Mono CJK JP", monospace;
+    line-height: 1.2;
+  }
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 14px;
+  }
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #1F1F1F;
+    border: 1px solid rgba(0,0,0,0.14);
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .card h4 {
+    margin: 0 0 6px;
+    font-size: 14.5px;
+    color: var(--pine);
+  }
+  footer {
+    margin-top: 48px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    aside.toc { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+    main { padding: 22px 18px 48px; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="toc">
+    <div class="brand">
+      <h1>Orinrin Editor 2026</h1>
+      <p>2026年クリスマス特別公開版<br>公式ユーザーマニュアル</p>
+    </div>
+    <nav>
+      <a href="#intro">1. はじめに</a>
+      <a href="#setup">2. 導入方法（展開〜起動）</a>
+      <a href="#features">3. 2026年版の新機能ガイド</a>
+      <a class="sub" href="#f1">3-1. タブ D&amp;D 並び替え</a>
+      <a class="sub" href="#f2">3-2. 文字AA変換救済＆英字</a>
+      <a class="sub" href="#f3">3-3. ペイント式ブラシ選択</a>
+      <a class="sub" href="#f4">3-4. AAモンタージュ機能</a>
+      <a class="sub" href="#f5">3-5. 空間選択モード</a>
+      <a class="sub" href="#f6">3-6. パーツ収集・訂正ツール</a>
+      <a class="sub" href="#keymap">操作・キーバインド早見表</a>
+      <a href="#limits">4. 現在の制限と今後の予定</a>
+      <a href="#faq">5. FAQ・ビルド・ライセンス</a>
+    </nav>
+    <div class="toc-badge">
+      ライセンス: <strong>GPLv3</strong><br>
+      対応: Windows (Win32 Release)<br>
+      連絡窓口: GitHub Issues
+    </div>
+  </aside>
+
+  <main>
+    <div class="hero">
+      <div class="kicker">🎄 2026年クリスマス特別公開版（非公式派生・機能拡張版）</div>
+      <h2>Orinrin Editor 2026 公式ガイド</h2>
+      <p>名作アスキーアートストーリーエディタ「Orinrin Editor」を基盤に、2024年 v3 高速化改修の土台へ 6 つの快適改良を追加したバージョンです。</p>
+    </div>
+
+    <section id="intro">
+      <h2>1. はじめに</h2>
+      <p>メリークリスマス！ 本ガイドでは、<strong>Orinrin Editor 2026</strong> の導入手順、新機能の操作方法、現在の制限事項、および開発者向けビルド手順を分かりやすくご案内します。</p>
+
+      <div class="callout respect">
+        <strong class="label">原作者様・高速化改修作者様への敬意と感謝</strong>
+        <strong>本プロジェクトの公開者は、Orinrin Editor のオリジナル作者ではありません。</strong><br>
+        長年にわたり日本のアスキーアート（AA）文化・創作シーンを支え続けてくださったオリジナル開発者 <strong>Orinrin / SikigamiHNQ</strong> 氏（<code>Orinrin Editor Version 0.341 Aurora</code>, 2011–2015）、ならびに劇的な高速化と実用改修を実現された <strong>2024年 v3 高速化改修の作者</strong> 氏に対し、最大限の敬意と感謝を申し上げます。
+      </div>
+
+      <div class="callout policy">
+        <strong class="label">公開停止ポリシー</strong>
+        オリジナル作者様（Orinrin / SikigamiHNQ 氏）または 2024年 v3 高速化改修の作者様ご本人から公開停止・取り下げ等のご申請があった場合は、速やかに公開を停止いたします（連絡窓口: <strong>GitHub Issues</strong>）。
+      </div>
+
+      <div class="callout">
+        <strong class="label">生成 AI の活用について</strong>
+        本 2026 年版の機能追加、不具合修正、リファクタリング、ドキュメント整備、および周辺ツール（<code>montage_pipeline/</code>）の整備には、<strong>生成 AI（AI コーディングエージェント等）を活用</strong>しています。
+      </div>
+
+      <div class="callout warn">
+        <strong class="label">未完成機能に関する誠実なご案内</strong>
+        <strong>「小型 AI による完全ローカル自動パーツ分離機能」は計算量・スケジュールの都合により未完成・未搭載です。</strong><br>
+        現時点ではエディタ本体の手動登録（ブラシ選択）＋外部 AI 連携支援ツール（<code>montage_pipeline/</code>）に対応し、完全ローカル小型 AI 自動分離は今後の開発予定となります。
+      </div>
+    </section>
+
+    <section id="setup">
+      <h2>2. 導入方法（初心者向け：ZIP展開〜起動まで）</h2>
+      <ol>
+        <li>GitHub Releases から配布 ZIP（<code>OrinrinEditor_2026_Christmas_Win32.zip</code>）をダウンロードします。</li>
+        <li>ZIP を右クリック →「すべて展開」で任意のフォルダ（例: <code>C:\Tools\OrinrinEditor2026\</code>）に展開します。</li>
+        <li>展開フォルダ内の <strong><code>OrinrinEditor.exe</code></strong> を起動します。</li>
+      </ol>
+
+      <table>
+        <thead>
+          <tr><th>同梱ファイル / フォルダ</th><th>役割</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>OrinrinEditor.exe</code></td><td>エディタ本体（Win32 Release ビルド）</td></tr>
+          <tr><td><code>sqlite3.dll</code></td><td>AAモンタージュ検索・データベース処理用ライブラリ</td></tr>
+          <tr><td><code>ひらがな.ast</code> / <code>カタカナ.ast</code> / <code>数字.ast</code> / <code>アルファベット.ast</code></td><td>文字AA変換ボックス（MoziScript）用辞書（展開直後から即利用可能）</td></tr>
+          <tr><td><code>Today_Hint.txt</code> / <code>Templates/</code></td><td>今日のヒント・テンプレート一式</td></tr>
+          <tr><td><code>MontageParts/</code></td><td>AAモンタージュ用パーツ庫（初期配布 ZIP は著作権配慮のため空パーツ庫＋説明メモのみ）</td></tr>
+        </tbody>
+      </table>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 820 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2024年 v3 高速化改修の土台">
+          <rect x="0" y="0" width="820" height="215" fill="#FFFFF9" rx="8"/>
+          <text x="20" y="28" font-size="16" font-weight="bold" fill="#1E4D3B">ベース（2024年 v3 高速化改修版）の主な実績（参考）</text>
+          <text x="20" y="64" font-size="13" fill="#23221F">ファイル読込（500レス）</text>
+          <rect x="210" y="49" width="460" height="18" fill="#DFD8C4" rx="4"/>
+          <rect x="210" y="49" width="12" height="18" fill="#1E4D3B" rx="4"/>
+          <text x="680" y="63" font-size="12.5" font-weight="bold" fill="#1E4D3B">10分 → 3秒</text>
+
+          <text x="20" y="96" font-size="13" fill="#23221F">AA貼り付け</text>
+          <rect x="210" y="81" width="320" height="18" fill="#DFD8C4" rx="4"/>
+          <rect x="210" y="81" width="80" height="18" fill="#1E4D3B" rx="4"/>
+          <text x="540" y="95" font-size="12.5" font-weight="bold" fill="#1E4D3B">0.8秒 → 0.2秒</text>
+
+          <text x="20" y="128" font-size="13" fill="#23221F">ページ移動</text>
+          <rect x="210" y="113" width="380" height="18" fill="#DFD8C4" rx="4"/>
+          <rect x="210" y="113" width="76" height="18" fill="#1E4D3B" rx="4"/>
+          <text x="600" y="127" font-size="12.5" font-weight="bold" fill="#1E4D3B">2秒 → 0.4秒</text>
+
+          <text x="20" y="160" font-size="13" fill="#23221F">レイヤボックス挿入（上書き含む）</text>
+          <rect x="210" y="145" width="340" height="18" fill="#DFD8C4" rx="4"/>
+          <rect x="210" y="145" width="198" height="18" fill="#1E4D3B" rx="4"/>
+          <text x="560" y="159" font-size="12.5" font-weight="bold" fill="#1E4D3B">1.2秒 → 0.7秒</text>
+
+          <text x="20" y="192" font-size="13" fill="#23221F">レイヤボックス表示</text>
+          <rect x="210" y="177" width="300" height="18" fill="#DFD8C4" rx="4"/>
+          <rect x="210" y="177" width="100" height="18" fill="#1E4D3B" rx="4"/>
+          <text x="520" y="191" font-size="12.5" font-weight="bold" fill="#1E4D3B">0.9秒 → 0.3秒</text>
+        </svg>
+        <div class="caption">図1: 2024年 v3 高速化改修版から引き継がれた処理速度（灰色＝改修前、緑＝改修後）</div>
+      </div>
+    </section>
+
+    <section id="features">
+      <h2>3. 2026年版の新機能・改良点ガイド（全6大機能）</h2>
+
+      <h3 id="f1">3-1. ファイルタブのドラッグ＆ドロップ並び替え（Live Reordering）＆ 順序保存</h3>
+      <ul>
+        <li>左クリック長押し＋左右ドラッグでタブがリアルタイムに入れ替わります（Live Reordering）。</li>
+        <li><strong>中心点ヒステリシス判定（<code>xMid</code>）</strong> で境界での振動・チラツキを防止し、<strong>上下 30px の寛容判定</strong> で手のブレを吸収します。</li>
+        <li>Win32k 同期的再入ガード（<code>gbInFileTabReorder</code>）により、ドロップ時に確実にその位置へ定着します。</li>
+        <li>ドラッグ中に <kbd>Esc</kbd> キー、またはフォーカス喪失（Alt+Tab 等）時は初期位置へ安全に巻き戻ります。</li>
+        <li>並び順は内部リスト <code>gltMultiFiles</code> と <code>Utuho.ini</code>（<code>[MultiOpen]</code>）へ自動同期・保存され、次回起動時も維持されます。</li>
+      </ul>
+      <div class="diagram-box">
+        <svg viewBox="0 0 820 130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="タブ並び替えイメージ">
+          <rect x="0" y="0" width="820" height="130" fill="#FFFFF9" rx="8"/>
+          <rect x="26" y="34" width="160" height="44" rx="6" fill="#EDE9DC" stroke="#A6A08C"/>
+          <text x="106" y="61" text-anchor="middle" font-size="14" fill="#23221F">01_本編.ast</text>
+          <rect x="196" y="24" width="170" height="54" rx="6" fill="#E8F1EC" stroke="#1E4D3B" stroke-width="2.5"/>
+          <text x="281" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#1E4D3B">02_下書き.mlt</text>
+          <line x1="468" y1="16" x2="468" y2="92" stroke="#A9323E" stroke-dasharray="5,4" stroke-width="2"/>
+          <text x="468" y="110" text-anchor="middle" font-size="12" fill="#A9323E">中心点 xMid 判定（上下±30px寛容）</text>
+          <rect x="380" y="34" width="176" height="44" rx="6" fill="#EDE9DC" stroke="#A6A08C"/>
+          <text x="468" y="61" text-anchor="middle" font-size="14" fill="#23221F">03_モブ集.mlt</text>
+          <path d="M 330 22 Q 415 2 495 26" fill="none" stroke="#B68A2D" stroke-width="3"/>
+          <polygon points="498,28 485,29 491,18" fill="#B68A2D"/>
+          <rect x="590" y="30" width="204" height="54" rx="8" fill="#FBF4E1" stroke="#B68A2D"/>
+          <text x="692" y="52" text-anchor="middle" font-size="13" font-weight="bold" fill="#23221F">Utuho.ini [MultiOpen]</text>
+          <text x="692" y="72" text-anchor="middle" font-size="12" fill="#5C594F">自動同期・次回起動時も維持</text>
+        </svg>
+        <div class="caption">図2: タブのリアルタイム並び替えと中心点ヒステリシス判定（Esc で巻き戻し）</div>
+      </div>
+
+      <h3 id="f2">3-2. 文字AA変換ボックス（MoziScript）の救済 ＆ アルファベット対応</h3>
+      <ul>
+        <li><strong>パス自動救済フォールバック</strong>: <code>Koisi.ini</code> に別環境の絶対パスが残っていても、実行ファイル同階層から <code>*.ast</code> 辞書を自動検出・自己修復ロードします。</li>
+        <li><strong><code>アルファベット.ast</code> 新規同梱</strong>: 大文字（A〜Z）・小文字（a〜z）の全52文字（全角・半角計 <strong>104 エントリ</strong>）を収録。</li>
+        <li><code>ひらがな.ast</code>・<code>カタカナ.ast</code>・<code>数字.ast</code>・<code>アルファベット.ast</code> の 4 辞書が展開直後から即使えます（CP932 / Shift-JIS、見出しは厳密に1文字 例: <code>[AA][あ]</code>, <code>[AA][A]</code>）。</li>
+      </ul>
+
+      <h3 id="f3">3-3. ペイント式ブラシ選択（部分抽出モード改）＆ 連続抽出・一括空白化</h3>
+      <p>起動: メニュー／右クリック <strong>「部分抽出モード」</strong>（<code>IDM_EXTRACTION_MODE</code>）</p>
+      <div class="grid-2">
+        <div class="card">
+          <h4>解消された従来の4大不満</h4>
+          <ul>
+            <li>離れた2箇所目をクリックすると1箇所目が解除される</li>
+            <li>上下の行へドラッグすると行全体が巻き込まれる</li>
+            <li>往復ドラッグで選択が消えたり付いたり反転する</li>
+            <li>文字の右半分クリックで1文字ズレる</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>新しいペイント操作</h4>
+          <ul>
+            <li><strong>未選択ドラッグ</strong> ＝ ブラシ塗り</li>
+            <li><strong>選択済ドラッグ</strong> ＝ 消しゴム</li>
+            <li><kbd>Shift</kbd> 併用で強制塗り / <kbd>Ctrl</kbd>・<kbd>Alt</kbd> で強制消しゴム</li>
+            <li>空白自動スキップ＆既存スペース完全保持</li>
+            <li>抽出後もモード維持（連続抽出） / <kbd>Esc</kbd> 2段階解除</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 id="f4">3-4. AAモンタージュ機能（パーツ組み合わせ合成）</h3>
+      <p>起動: メニュー「挿入」→ <strong>「ＡＡモンタージュ」</strong>（<code>IDM_MONTAGE_OPEN</code>） ／ 右クリック <strong>「選択範囲をAAモンタージュへ登録」</strong>（<code>IDM_MONTAGE_REGISTER</code>）</p>
+      <div class="pill-row">
+        <span class="pill" style="background:var(--face)">顔 (face.ast)</span>
+        <span class="pill" style="background:var(--eye)">目 (eyes.ast)</span>
+        <span class="pill" style="background:var(--mouth)">口 (mouth.ast)</span>
+        <span class="pill" style="background:var(--nose)">鼻 (nose.ast)</span>
+        <span class="pill" style="background:var(--hair)">髪 (hair.ast)</span>
+        <span class="pill" style="background:var(--body)">服装＋肌 (body.ast)</span>
+        <span class="pill" style="background:var(--other)">その他 (other.ast)</span>
+      </div>
+      <ul>
+        <li><strong>顔の向き（4種類）</strong>: <code>正面</code> / <code>左向き</code> / <code>右向き</code> / <code>背面</code></li>
+        <li><strong>パーツ書式</strong>: <code>[AA][パーツ名|Cat:目|Dir:正面]</code>（Shift-JIS / CP932、Unicode は <code>&amp;#10進数;</code> 数値文字参照対応）</li>
+        <li>選択サイズにリアルタイム連動し、オンメモリ SQLite3 テーブルでフィット順に表示（「厳密サイズのみ」チェックボックスあり）。</li>
+        <li><strong>両目パーツ自動左右分割＆個別位置調整</strong>: 全行貫通ギャップ（全幅20%〜80%内で 8dot 以上）を自動検出し、<code>[両目]</code> <code>[左目]</code> <code>[右目]</code>（<kbd>Tab</kbd> 切替）と <code>[← 狭める]</code> / <code>[広げる →]</code> で調整できます。</li>
+        <li><strong>確定＆移動</strong>: 矢印キー <code>1dot</code> / <kbd>Shift</kbd> <code>11dot</code> / <kbd>Ctrl+Shift</kbd> <code>5dot</code>。「上書き貼り付け」（<kbd>Enter</kbd>）または「挿入貼り付け」。両目確定時は右側から先に合成し後続シフトを防止。</li>
+      </ul>
+      <div class="diagram-box">
+        <svg viewBox="0 0 820 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="両目パーツ自動左右分割図解">
+          <rect x="0" y="0" width="820" height="140" fill="#FFFFF9" rx="8"/>
+          <rect x="30" y="26" width="190" height="86" rx="8" fill="#E8F4FF" stroke="#4D8CC4" stroke-width="2"/>
+          <text x="125" y="68" text-anchor="middle" font-size="24" font-family="MS PGothic, Noto Sans Mono CJK JP, monospace" fill="#1A3550">●　　　　●</text>
+          <rect x="108" y="34" width="34" height="70" fill="#FFE484" fill-opacity="0.55" stroke="#B68A2D" stroke-dasharray="4,3"/>
+          <text x="125" y="102" text-anchor="middle" font-size="11" fill="#6E5216">ギャップ≥8dot</text>
+          <text x="255" y="75" text-anchor="middle" font-size="26" fill="#1E4D3B">→</text>
+          <rect x="290" y="26" width="110" height="86" rx="8" fill="#99CCFF" fill-opacity="0.4" stroke="#4D8CC4" stroke-width="2"/>
+          <text x="345" y="66" text-anchor="middle" font-size="14" font-weight="bold" fill="#1A3550">[左目]</text>
+          <text x="345" y="92" text-anchor="middle" font-size="24" fill="#1A3550">●</text>
+          <rect x="420" y="26" width="110" height="86" rx="8" fill="#99CCFF" fill-opacity="0.4" stroke="#4D8CC4" stroke-width="2"/>
+          <text x="475" y="66" text-anchor="middle" font-size="14" font-weight="bold" fill="#1A3550">[右目]</text>
+          <text x="475" y="92" text-anchor="middle" font-size="24" fill="#1A3550">●</text>
+          <rect x="560" y="26" width="230" height="86" rx="8" fill="#FBF4E1" stroke="#B68A2D"/>
+          <text x="675" y="54" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#23221F">Tab: 両目 / 左目 / 右目</text>
+          <text x="675" y="76" text-anchor="middle" font-size="12.5" fill="#23221F">[← 狭める]  [広げる →]</text>
+          <text x="675" y="97" text-anchor="middle" font-size="12" fill="#5C594F">Enter で右側優先の上書き合成</text>
+        </svg>
+        <div class="caption">図3: 両目パーツの全行貫通ギャップ検出と個別位置調整</div>
+      </div>
+
+      <h3 id="f5">3-5. 空間選択モード（自由範囲選択 ＆ 専用テキスト入力レイヤボックス）</h3>
+      <p>起動: メニュー／右クリック <strong>「空間選択モード」</strong>（<code>IDM_FREE_RECT_MODE</code>）</p>
+      <div class="diagram-box">
+        <svg viewBox="0 0 820 148" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="空間選択モード2分岐">
+          <rect x="0" y="0" width="820" height="148" fill="#FFFFF9" rx="8"/>
+          <rect x="26" y="20" width="365" height="108" rx="10" fill="#FBF4E1" stroke="#B68A2D" stroke-width="2"/>
+          <text x="208" y="48" text-anchor="middle" font-size="15" font-weight="bold" fill="#6E5216">1回クリック（dx &lt; 6dot かつ dy == 0行）</text>
+          <text x="208" y="74" text-anchor="middle" font-size="13.5" fill="#23221F">「空間テキスト入力」専用レイヤボックス起動</text>
+          <text x="208" y="96" text-anchor="middle" font-size="12.5" fill="#5C594F">上書き(Ctrl+Enter) / 挿入（改行・空白自動補完）</text>
+          <text x="208" y="114" text-anchor="middle" font-size="12" fill="#5C594F">Alt+矢印（Shiftで11dot）微調整 / Escキャンセル</text>
+
+          <rect x="429" y="20" width="365" height="108" rx="10" fill="#EBF4FF" stroke="#2B6CB0" stroke-width="2"/>
+          <text x="611" y="48" text-anchor="middle" font-size="15" font-weight="bold" fill="#1E4E8C">ドラッグ範囲選択</text>
+          <rect x="480" y="58" width="118" height="36" fill="none" stroke="#2B6CB0" stroke-dasharray="5,3" stroke-width="2"/>
+          <text x="539" y="81" text-anchor="middle" font-size="11.5" fill="#1E4E8C">○○dot x △行</text>
+          <text x="688" y="80" text-anchor="middle" font-size="13" font-weight="bold" fill="#1E4E8C">→ モンタージュ起動</text>
+          <text x="611" y="114" text-anchor="middle" font-size="12" fill="#5C594F">Esc 1回目: 空間枠クリア / 2回目: モード終了</text>
+        </svg>
+        <div class="caption">図4: 文字・改行のない余白空間での2操作分岐</div>
+      </div>
+
+      <h3 id="f6">3-6. パーツ収集・訂正支援ツール群（<code>montage_pipeline/</code>、Python / PySide6）</h3>
+      <p>ソースリポジトリ同梱（動作には Python 3 + <code>pillow</code> + <code>pyside6</code> が必要）。</p>
+      <ul>
+        <li><strong><code>AAモンタージュ量産ファクトリー.bat</code></strong>（<code>montage_factory_gui.py</code>）: STEP 1 で <code>.mlt</code> / <code>.ast</code> / フォルダを D&amp;D → 外部 AI 用作業 ZIP &amp; プロンプト自動生成。STEP 2 で返送 <code>result_labels.zip</code> を D&amp;D → 検証・<code>MontageParts/*.ast</code> 追記・<code>dataset/train.jsonl</code> 更新・検品 PNG 生成を一括実行（<code>other</code> は縦2行ギャップで自動分割）。</li>
+        <li><strong><code>label_editor_gui.py</code></strong>（ファクトリー内 <strong>「✏️ ラベル手動訂正」</strong> から起動）: MS Pゴシック 16px 厳密座標画像上で、8色パレット（数字キー <kbd>1</kbd>〜<kbd>8</kbd>）、ブラシ塗り（小/中/大）、矩形塗り、右クリックスポイト、ズーム（100%/150%/200%）、Undo（<kbd>Ctrl+Z</kbd>・最大50段）で手動訂正し、<kbd>Ctrl+S</kbd> で保存反映。消滅した旧パーツのみ削除し、手動登録パーツは無傷保護されます。</li>
+      </ul>
+      <div class="pill-row">
+        <span class="pill" style="background:var(--face)">1: 顔</span>
+        <span class="pill" style="background:var(--eye)">2: 目</span>
+        <span class="pill" style="background:var(--mouth)">3: 口</span>
+        <span class="pill" style="background:var(--nose)">4: 鼻</span>
+        <span class="pill" style="background:var(--hair)">5: 髪</span>
+        <span class="pill" style="background:var(--body)">6: 服+肌</span>
+        <span class="pill" style="background:var(--other)">7: 他</span>
+        <span class="pill" style="background:var(--skip)">8: 除外</span>
+      </div>
+
+      <h3 id="keymap">操作・キーバインド早見表</h3>
+      <table>
+        <thead>
+          <tr><th>機能 / 画面</th><th>操作 / キー</th><th>動作</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>ファイルタブ</td><td>左ドラッグ / ドラッグ中 <kbd>Esc</kbd></td><td>並び替え（<code>Utuho.ini</code>保存） / 元の位置へ巻き戻し</td></tr>
+          <tr><td>部分抽出モード</td><td>未選択ドラッグ / 選択済ドラッグ</td><td>ブラシ塗り / 消しゴム</td></tr>
+          <tr><td>部分抽出モード</td><td><kbd>Shift</kbd> / <kbd>Ctrl</kbd>・<kbd>Alt</kbd> + ドラッグ</td><td>強制塗り / 強制消しゴム</td></tr>
+          <tr><td>部分抽出モード</td><td><kbd>Esc</kbd>（1回目 / 2回目）</td><td>選択解除 / モード終了</td></tr>
+          <tr><td>AAモンタージュ</td><td><kbd>Tab</kbd> / <kbd>Enter</kbd></td><td><code>[両目][左目][右目]</code>切替 / 上書き貼り付け</td></tr>
+          <tr><td>AAモンタージュ</td><td>矢印 / <kbd>Shift</kbd>+矢印 / <kbd>Ctrl+Shift</kbd>+矢印</td><td>位置微調整（1dot / 11dot / 5dot）</td></tr>
+          <tr><td>空間テキスト入力</td><td><kbd>Ctrl+Enter</kbd> / <kbd>Alt</kbd>+矢印（<kbd>Shift</kbd>で11dot） / <kbd>Esc</kbd></td><td>上書き合成 / 位置微調整 / キャンセル</td></tr>
+          <tr><td>空間選択モード</td><td><kbd>Esc</kbd>（1回目 / 2回目）</td><td>空間枠クリア / モード終了</td></tr>
+          <tr><td><code>label_editor_gui.py</code></td><td><kbd>1</kbd>〜<kbd>8</kbd> / <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+S</kbd></td><td>パレット切替 / Undo（最大50段） / 保存反映</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="limits">
+      <h2>4. 現在の制限と今後の予定</h2>
+      <div class="callout warn">
+        <strong class="label">小型 AI による完全ローカル自動パーツ分離機能について</strong>
+        計算量・スケジュールの都合により、<strong>本クリスマス公開版には未完成・未搭載</strong>です。<br>
+        現時点では、エディタ本体の手動登録（ブラシ選択）＋外部 AI 連携支援ツール（<code>montage_pipeline/</code>）に対応しています。完全ローカル小型 AI 自動分離は今後の開発予定となります。
+      </div>
+    </section>
+
+    <section id="faq">
+      <h2>5. よくある質問（FAQ）・ビルド手順・ライセンス</h2>
+      <div class="card" style="margin-bottom:12px">
+        <h4>Q. AA モンタージュのパーツが空です。</h4>
+        <p style="margin:0">著作権配慮のため、初期配布 ZIP の <code>MontageParts/</code> は空パーツ庫＋説明メモのみを同梱しています。右クリック「選択範囲をAAモンタージュへ登録」または <code>montage_pipeline/</code> でご自身で登録してください。</p>
+      </div>
+      <div class="card" style="margin-bottom:12px">
+        <h4>Q. 文字AA変換ボックス（MoziScript）で辞書が読み込めません。</h4>
+        <p style="margin:0">2026年版は実行ファイル同階層の <code>*.ast</code> を自動検出します。<code>OrinrinEditor.exe</code> と同じフォルダに 4 辞書（<code>ひらがな.ast</code>・<code>カタカナ.ast</code>・<code>数字.ast</code>・<code>アルファベット.ast</code>）があるか確認してください。</p>
+      </div>
+
+      <h3>ビルド手順（開発者向け）</h3>
+      <p>過去のローカル絶対パス（<code>D:\matome\yaruo\...</code>）依存を撤廃し、<code>sqlite3</code>・<code>imgctl</code>・<code>atlbase</code> 等をプロジェクト内へ同梱・整理しています。Visual Studio 2022（<code>PlatformToolset=v143</code> / Win32 Release）で 0 エラービルド可能です。</p>
+      <pre><code>MSBuild.exe OrinrinEditor.sln /p:Configuration=Release /p:Platform=Win32 /p:PlatformToolset=v143 /t:OrinrinEditor</code></pre>
+      <p>成果物は <code>Release/OrinrinEditor.exe</code> に出力されます。</p>
+
+      <h3>ライセンス・クレジット</h3>
+      <p><strong>GNU General Public License v3.0 (GPLv3)</strong></p>
+      <ul>
+        <li>オリジナル開発: <strong>Orinrin / SikigamiHNQ</strong> 氏（<code>Orinrin Editor Version 0.341 Aurora</code>, 2011–2015）</li>
+        <li>2024年 v3 高速化改修: 高速化改修作者様（2024）</li>
+        <li>2026年 機能拡張・保守: Orinrin Editor 2026 公開プロジェクト（生成 AI を活用して改良）</li>
+      </ul>
+      <p><strong>公開停止ポリシー（再掲）</strong>: オリジナル作者様（Orinrin / SikigamiHNQ 氏）または 2024年 v3 高速化改修の作者様ご本人から公開停止・取り下げ等のご申請があった場合は、速やかに公開を停止いたします（連絡窓口: GitHub Issues）。</p>
+    </section>
+
+    <footer>
+      Orinrin Editor 2026 公式ユーザーマニュアル（2026年クリスマス特別公開版） / GPLv3
+    </footer>
+  </main>
+</div>
+</body>
+</html>

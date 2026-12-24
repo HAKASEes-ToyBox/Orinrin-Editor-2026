@@ -90,6 +90,13 @@ def build_zip(out_zip: Path, include_montage_parts: bool = False) -> Path:
     for doc_name in ("README.md", "CHANGELOG_2026.md", "LICENSE", "2024_高速化改修について.txt"):
         entries.append((f"{TOP_DIR}/{doc_name}", _pick_existing(REPO_ROOT / doc_name)))
 
+    # 公式ユーザーマニュアル（docs/ に存在する場合に配布 ZIP 直下へ自動同梱）
+    docs_dir = REPO_ROOT / "docs"
+    for manual_name in ("OrinrinEditor2026_Manual.html", "OrinrinEditor2026_Manual.md"):
+        manual_path = docs_dir / manual_name
+        if manual_path.exists() and manual_path.is_file():
+            entries.append((f"{TOP_DIR}/{manual_name}", manual_path))
+
     # Templates/
     tpl_dir = rel_dir / "Templates"
     if not tpl_dir.exists():
