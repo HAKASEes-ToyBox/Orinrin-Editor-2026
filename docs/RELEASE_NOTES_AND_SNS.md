@@ -68,7 +68,7 @@
 
 ## 実行方法
 
-`OrinrinEditor_2026_Christmas_Win32.zip` をダウンロードし、任意のフォルダへ展開して **`OrinrinEditor.exe`** を起動してください（`sqlite3.dll`・各 `.ast` 辞書・`Today_Hint.txt`・`Templates/`・空 `MontageParts/` 同梱）。
+`OrinrinEditor_2026_Christmas_Win32.zip` をダウンロードし、任意のフォルダへ展開して **`OrinrinEditor.exe`** を起動してください（`sqlite3.dll`・`Satori.ini`・`Koisi.ini`・各 `.ast` 辞書・`Today_Hint.txt`・`Templates/`・空 `MontageParts/` 同梱）。
 
 ---
 

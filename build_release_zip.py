@@ -2,11 +2,13 @@
 # -*- coding: utf-8 -*-
 """
 GitHub Releases 用のクリーン配布 ZIP を生成するスクリプト。
-個人設定（Utuho.ini / Koisi.ini / Satori.ini）・バックアップ・ビルド中間生成物・
-テスト動画が1件も混入しないことを機械検証してから出力する。
+個人設定（Utuho.ini）・お気に入りDB（Favorite.qmt）・バックアップ・ビルド中間生成物・
+テスト動画が1件も混入しないこと、また同梱プリセット INI（Satori.ini / Koisi.ini）に
+個人パスが含まれないことを機械検証してから出力する。
 """
 
 import argparse
+import re
 import sys
 import zipfile
 from pathlib import Path
@@ -19,14 +21,16 @@ TOP_DIR = "OrinrinEditor_2026"
 
 FORBIDDEN_SUBSTRINGS = (
     "utuho.ini",
-    "koisi.ini",
-    "satori.ini",
+    "favorite.qmt",
     "backup/",
     "backup\\",
 )
 FORBIDDEN_EXTS = (".obj", ".pdb", ".pch", ".iobj", ".ipdb", ".res", ".recipe", ".tlog", ".mp4")
 
 AST_DICTS = ("ひらがな.ast", "カタカナ.ast", "数字.ast", "アルファベット.ast")
+PRESET_INIS = ("Satori.ini", "Koisi.ini")
+RE_ABS_PATH = re.compile(r"(?<![\\A-Za-z0-9])[A-Za-z]:\\")
+FORBIDDEN_INI_TERMS = ("\\users\\", "\\desktop\\", "\\documents\\", "デスクトップ")
 
 MONTAGE_PARTS_README = """\
 Orinrin Editor 2026 - MontageParts フォルダについて
@@ -72,6 +76,17 @@ def _pick_existing(*candidates: Path) -> Path:
     )
 
 
+def _assert_clean_preset_ini(path: Path) -> None:
+    """同梱用プリセット INI（Satori.ini / Koisi.ini）に個人パスやローカル情報が無いことを検証する"""
+    text = path.read_bytes().decode("cp932", errors="replace")
+    abs_hits = RE_ABS_PATH.findall(text)
+    if abs_hits:
+        raise RuntimeError(f"プリセット INI にローカル絶対パスが検出されました ({path.name}): {abs_hits}")
+    for term in FORBIDDEN_INI_TERMS:
+        if term.lower() in text.lower():
+            raise RuntimeError(f"プリセット INI に個人・環境固有語が検出されました ({path.name}): {term}")
+
+
 def build_zip(out_zip: Path, include_montage_parts: bool = False) -> Path:
     """クリーン配布 ZIP を構築し、混入禁止ファイル検査を実施する"""
     rel_dir = REPO_ROOT / "Release"
@@ -80,6 +95,12 @@ def build_zip(out_zip: Path, include_montage_parts: bool = False) -> Path:
     # 必須バイナリ & DLL
     entries.append((f"{TOP_DIR}/OrinrinEditor.exe", _pick_existing(rel_dir / "OrinrinEditor.exe")))
     entries.append((f"{TOP_DIR}/sqlite3.dll", _pick_existing(rel_dir / "sqlite3.dll", REPO_ROOT / "sqlite3.dll")))
+
+    # プリセット INI（枠・吹き出し20種 / 文字AA辞書・ショートカット初期設定）
+    for ini_name in PRESET_INIS:
+        ini_path = _pick_existing(rel_dir / ini_name, REPO_ROOT / ini_name)
+        _assert_clean_preset_ini(ini_path)
+        entries.append((f"{TOP_DIR}/{ini_name}", ini_path))
 
     # 文字AA変換ボックス辞書
     for dname in AST_DICTS:

@@ -84,6 +84,8 @@ GitHub Releases から配布 ZIP（`OrinrinEditor_2026_Christmas_Win32.zip`）�
 実行に必要な同梱ファイル（すべて配布 ZIP に含まれています）：
 - `OrinrinEditor.exe`
 - `sqlite3.dll`
+- `Satori.ini`（枠・吹き出し 20 種プリセット）
+- `Koisi.ini`（文字 AA 辞書・ショートカット初期設定）
 - `ひらがな.ast` / `カタカナ.ast` / `数字.ast` / `アルファベット.ast`
 - `Today_Hint.txt`
 - `Templates/`
