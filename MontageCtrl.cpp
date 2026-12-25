@@ -2101,7 +2101,7 @@ VOID MontageFreeSelBegin( INT xDot, INT yLine )
 	gFreeStartY = gFreeEndY = (yLine < 0) ? 0 : yLine;
 	gFreeRectW  = 0;
 	gFreeRectH  = 0;
-	InvalidateRect( ghViewWnd, NULL, FALSE );
+	InvalidateRect( ghViewWnd, NULL, TRUE );
 }
 //-------------------------------------------------------------------------------------------------
 
@@ -2121,7 +2121,7 @@ VOID MontageFreeSelMove( INT xDot, INT yLine )
 	StringCchPrintf( atStat, SUB_STRING, TEXT("‹óŠÔ‘I‘ð %ddot x %ds"), w, h );
 	MainStatusBarSetText( SB_LAYER, atStat );
 
-	InvalidateRect( ghViewWnd, NULL, FALSE );
+	InvalidateRect( ghViewWnd, NULL, TRUE );
 }
 //-------------------------------------------------------------------------------------------------
 
@@ -2165,7 +2165,7 @@ VOID MontageFreeSelEnd( INT xDot, INT yLine, HWND hViewWnd )
 		gFreeRectH = (y2 - y1) + 1;
 		gbFreeRectActive = TRUE;
 
-		InvalidateRect( ghViewWnd, NULL, FALSE );
+		InvalidateRect( ghViewWnd, NULL, TRUE );
 		MontageWindowCreate( ghMtgInst, ghPrntWnd );
 	}
 }
@@ -2181,7 +2181,7 @@ VOID MontageFreeSelClear( VOID )
 	gFreeRectW = 0;
 	gFreeRectH = 0;
 	MainStatusBarSetText( SB_LAYER, TEXT("") );
-	if( ghViewWnd )	InvalidateRect( ghViewWnd, NULL, FALSE );
+	if( ghViewWnd )	InvalidateRect( ghViewWnd, NULL, TRUE );
 	MontageNotifySelectionChanged();
 }
 //-------------------------------------------------------------------------------------------------
