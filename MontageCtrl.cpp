@@ -195,6 +195,8 @@ static INT		gFreeStartX       = 0, gFreeStartY = 0;
 static INT		gFreeEndX         = 0, gFreeEndY   = 0;
 static INT		gFreeRectX        = 0, gFreeRectY  = 0;
 static INT		gFreeRectW        = 0, gFreeRectH  = 0;
+static BOOLEAN	gbMtgHiddenByMin      = FALSE;
+static BOOLEAN	gbFreeTextHiddenByMin = FALSE;
 
 //	空間テキスト入力レイヤボックス状態
 static INT		gTextDocX         = 0, gTextDocY   = 0;
@@ -1231,6 +1233,7 @@ INT MontageInitialise( LPTSTR ptExePath, HINSTANCE hInstance )
 
 HWND MontageWindowCreate( HINSTANCE hInst, HWND hPrntWnd )
 {
+	gbMtgHiddenByMin = FALSE;
 	if( ghMontageWnd )
 	{
 		ShowWindow( ghMontageWnd, SW_SHOW );
@@ -1265,15 +1268,41 @@ HRESULT MontageMoveFromView( HWND hWnd, UINT state )
 {
 	if( SIZE_MINIMIZED == state )
 	{
-		if( ghMontageWnd )		ShowWindow( ghMontageWnd, SW_HIDE );
-		if( ghMontageViewWnd )	ShowWindow( ghMontageViewWnd, SW_HIDE );
-		if( ghFreeTextWnd )		ShowWindow( ghFreeTextWnd, SW_HIDE );
+		if( ghMontageWnd && IsWindowVisible( ghMontageWnd ) )
+		{
+			gbMtgHiddenByMin = TRUE;
+			ShowWindow( ghMontageWnd, SW_HIDE );
+		}
+		if( ghMontageViewWnd && IsWindowVisible( ghMontageViewWnd ) )
+		{
+			ShowWindow( ghMontageViewWnd, SW_HIDE );
+		}
+		if( ghFreeTextWnd && IsWindowVisible( ghFreeTextWnd ) )
+		{
+			gbFreeTextHiddenByMin = TRUE;
+			ShowWindow( ghFreeTextWnd, SW_HIDE );
+		}
 	}
 	else
 	{
-		if( ghMontageWnd )		ShowWindow( ghMontageWnd, SW_SHOWNOACTIVATE );
-		if( ghMontageViewWnd && giCurPartIdx >= 0 )	MontageUpdatePreviewWindow();
-		if( ghFreeTextWnd && IsWindowVisible( ghFreeTextWnd ) )	MontageUpdateFreeTextPos();
+		if( gbMtgHiddenByMin )
+		{
+			gbMtgHiddenByMin = FALSE;
+			if( ghMontageWnd )	ShowWindow( ghMontageWnd, SW_SHOWNOACTIVATE );
+		}
+		if( ghMontageWnd && IsWindowVisible( ghMontageWnd ) && ghMontageViewWnd && giCurPartIdx >= 0 )
+		{
+			MontageUpdatePreviewWindow();
+		}
+		if( gbFreeTextHiddenByMin )
+		{
+			gbFreeTextHiddenByMin = FALSE;
+			if( ghFreeTextWnd )	MontageUpdateFreeTextPos();
+		}
+		else if( ghFreeTextWnd && IsWindowVisible( ghFreeTextWnd ) )
+		{
+			MontageUpdateFreeTextPos();
+		}
 	}
 	return S_OK;
 }
@@ -1425,11 +1454,13 @@ static LRESULT CALLBACK MontageCtrlProc( HWND hWnd, UINT msg, WPARAM wParam, LPA
 		}
 
 		case WM_CLOSE:
+			gbMtgHiddenByMin = FALSE;
 			MontageClosePreview();
 			ShowWindow( hWnd, SW_HIDE );
 			return 0;
 
 		case WM_DESTROY:
+			gbMtgHiddenByMin = FALSE;
 			ghMontageWnd     = NULL;
 			ghMontageListWnd = NULL;
 			return 0;
@@ -2298,6 +2329,7 @@ static VOID MontageUpdateFreeTextPos( VOID )
 
 static VOID MontageOpenTextLayer( INT docX, INT docLine )
 {
+	gbFreeTextHiddenByMin = FALSE;
 	gTextDocX = (docX < 0) ? 0 : docX;
 	gTextDocY = (docLine < 0) ? 0 : docLine;
 
@@ -2525,11 +2557,13 @@ static LRESULT CALLBACK MontageTextProc( HWND hWnd, UINT msg, WPARAM wParam, LPA
 		}
 
 		case WM_CLOSE:
+			gbFreeTextHiddenByMin = FALSE;
 			ShowWindow( hWnd, SW_HIDE );
 			MainStatusBarSetText( SB_LAYER, TEXT("") );
 			return 0;
 
 		case WM_DESTROY:
+			gbFreeTextHiddenByMin = FALSE;
 			ghFreeTextWnd   = NULL;
 			ghFreeEditWnd   = NULL;
 			gpfOrigFreeEdit = NULL;
