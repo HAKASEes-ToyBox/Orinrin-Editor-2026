@@ -29,6 +29,7 @@ FORBIDDEN_EXTS = (".obj", ".pdb", ".pch", ".iobj", ".ipdb", ".res", ".recipe", "
 
 AST_DICTS = ("ひらがな.ast", "カタカナ.ast", "数字.ast", "アルファベット.ast")
 PRESET_INIS = ("Satori.ini", "Koisi.ini")
+PRESET_MONTAGE_PARTS = ("manpu.ast", "fukidashi.ast")
 RE_ABS_PATH = re.compile(r"(?<![\\A-Za-z0-9])[A-Za-z]:\\")
 FORBIDDEN_INI_TERMS = ("\\users\\", "\\desktop\\", "\\documents\\", "デスクトップ")
 
@@ -39,12 +40,17 @@ Orinrin Editor 2026 - MontageParts フォルダについて
 このフォルダには、AAモンタージュ機能で使用するパーツファイル（*.ast）が保存されます。
 
 ■ 初期状態について
-著作権・利用規約への配慮のため、初期配布版では本フォルダは空にしています。
-以下の方法でパーツを自由に追加・収集できます。
+標準プリセットとして以下の汎用パーツ（計944種類）を最初から同梱しています。
+  manpu.ast     : 漫符（651パーツ / 専用「漫符」タブ）
+  fukidashi.ast : 吹き出し（293パーツ / 専用「吹き出し」タブ）
+
+※ キャラクター由来パーツ（顔・目・口・鼻・髪・服装＋肌・その他）は
+   著作権・利用規約への配慮のため初期状態では空にしています。
+   以下の方法で自由に追加・収集できます。
 
 1. エディタ本体から手動登録（おすすめ・オフライン完結）
    - メニューまたは右クリックで「部分抽出モード」（ブラシ選択）を使い、
-     登録したいパーツ（顔・目・口・鼻・髪・服装＋肌・その他）をなぞって選択します。
+     登録したいパーツをなぞって選択します。
    - 右クリック「選択範囲をAAモンタージュへ登録」を選ぶと、
      カテゴリと向きを指定して本フォルダ内の対応する .ast ファイルへ保存されます。
 
@@ -53,13 +59,15 @@ Orinrin Editor 2026 - MontageParts フォルダについて
      （Python + PySide6）を使うと、手持ちの MLT/AST から半自動でパーツ収集・手動訂正が可能です。
 
 ■ 保存されるファイル名とカテゴリ
-  face.ast  : 顔
-  eyes.ast  : 目（左右貫通スペースがある両目素材は自動で左右分割調整に対応）
-  mouth.ast : 口
-  nose.ast  : 鼻
-  hair.ast  : 髪
-  body.ast  : 服装＋肌
-  other.ast : その他（フキダシ・漫符・リボン・小物等）
+  face.ast      : 顔
+  eyes.ast      : 目（左右貫通スペースがある両目素材は自動で左右分割調整に対応）
+  mouth.ast     : 口
+  nose.ast      : 鼻
+  hair.ast      : 髪
+  body.ast      : 服装＋肌
+  manpu.ast     : 漫符（専用タブ / 初期同梱 651パーツ）
+  fukidashi.ast : 吹き出し（専用タブ / 初期同梱 293パーツ）
+  other.ast     : その他
 
 ■ メタデータ書式
   [AA][パーツ名|Cat:目|Dir:正面]
@@ -135,10 +143,19 @@ def build_zip(out_zip: Path, include_montage_parts: bool = False) -> Path:
         mp_readme_bytes = MONTAGE_PARTS_README.replace("\r\n", "\n").replace("\n", "\r\n").encode("cp932")
         zf.writestr(f"{TOP_DIR}/MontageParts/README_MontageParts.txt", mp_readme_bytes)
 
+        # 標準プリセット（漫符・吹き出し）は既定で常時同梱
+        added_mp = set()
+        for mp_name in PRESET_MONTAGE_PARTS:
+            src_mp = _pick_existing(REPO_ROOT / "MontageParts" / mp_name, rel_dir / "MontageParts" / mp_name)
+            zf.write(src_mp, arcname=f"{TOP_DIR}/MontageParts/{mp_name}")
+            added_mp.add(mp_name.lower())
+
         if include_montage_parts:
             mp_dir = rel_dir / "MontageParts"
             if mp_dir.exists():
                 for f in sorted(mp_dir.glob("*.ast")):
+                    if f.name.lower() in added_mp:
+                        continue
                     zf.write(f, arcname=f"{TOP_DIR}/MontageParts/{f.name}")
 
     # 混入禁止ファイル検査（アサーション）

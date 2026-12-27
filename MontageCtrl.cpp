@@ -35,6 +35,9 @@ If not, see <http://www.gnu.org/licenses/>.
 #define MTG_CAT_HAIR		5
 #define MTG_CAT_BODY		6
 #define MTG_CAT_OTHER		7
+#define MTG_CAT_MANPU		8
+#define MTG_CAT_FUKIDASHI	9
+#define MTG_CAT_MAX			9
 
 //	顔の向きＩＤ
 #define MTG_DIR_ALL			0
@@ -67,6 +70,7 @@ If not, see <http://www.gnu.org/licenses/>.
 #define IDC_MTG_INSERT		4016
 #define IDC_MTG_CANCEL		4017
 #define IDC_MTG_HINT		4018
+#define IDC_MTG_TAB			4019
 
 //	登録小窓用コントロールＩＤ
 #define IDC_MREG_NAME		4101
@@ -137,6 +141,7 @@ static ATOM			gMtgRegAtom  = 0;
 static ATOM			gMtgTextAtom = 0;
 
 static HWND			ghMontageWnd     = NULL;
+static HWND			ghMontageTabWnd  = NULL;
 static HWND			ghMontageListWnd = NULL;
 static HWND			ghMontageViewWnd = NULL;
 static HWND			ghFreeTextWnd    = NULL;
@@ -231,8 +236,14 @@ static VOID		MontageAdjustEyeGap( INT );
 //-------------------------------------------------------------------------------------------------
 
 static CONST TCHAR* gatCatNames[] = {
-	TEXT("すべて"), TEXT("顔"), TEXT("目"), TEXT("口"), TEXT("鼻"), TEXT("髪"), TEXT("服装＋肌"), TEXT("その他")
+	TEXT("すべて"), TEXT("顔"), TEXT("目"), TEXT("口"), TEXT("鼻"),
+	TEXT("髪"), TEXT("服装＋肌"), TEXT("その他"), TEXT("漫符"), TEXT("吹き出し")
 };
+static CONST INT gTabToCat[] = {
+	MTG_CAT_ALL, MTG_CAT_FACE, MTG_CAT_EYES, MTG_CAT_MOUTH, MTG_CAT_NOSE,
+	MTG_CAT_HAIR, MTG_CAT_BODY, MTG_CAT_MANPU, MTG_CAT_FUKIDASHI, MTG_CAT_OTHER
+};
+#define MTG_TAB_COUNT		10
 static CONST TCHAR* gatDirNames[] = {
 	TEXT("すべて"), TEXT("正面"), TEXT("左向き"), TEXT("右向き"), TEXT("背面")
 };
@@ -323,6 +334,8 @@ static VOID MontageMeasureAA( const wstring& wsAA, PINT pDotW, PINT pLineH )
 */
 static INT ParseCategoryName( const wstring& wsCat, LPCTSTR ptFileName )
 {
+	if( wstring::npos != wsCat.find( TEXT("漫符") ) )	return MTG_CAT_MANPU;
+	if( wstring::npos != wsCat.find( TEXT("吹き出し") ) || wstring::npos != wsCat.find( TEXT("フキダシ") ) )	return MTG_CAT_FUKIDASHI;
 	if( wstring::npos != wsCat.find( TEXT("顔") ) || wstring::npos != wsCat.find( TEXT("輪郭") ) )	return MTG_CAT_FACE;
 	if( wstring::npos != wsCat.find( TEXT("目") ) )	return MTG_CAT_EYES;
 	if( wstring::npos != wsCat.find( TEXT("口") ) )	return MTG_CAT_MOUTH;
@@ -334,6 +347,8 @@ static INT ParseCategoryName( const wstring& wsCat, LPCTSTR ptFileName )
 
 	if( ptFileName )
 	{
+		if( StrStrI( ptFileName, TEXT("manpu") )     || StrStr( ptFileName, TEXT("漫符") ) )	return MTG_CAT_MANPU;
+		if( StrStrI( ptFileName, TEXT("fukidashi") ) || StrStr( ptFileName, TEXT("吹き出し") ) || StrStr( ptFileName, TEXT("フキダシ") ) )	return MTG_CAT_FUKIDASHI;
 		if( StrStrI( ptFileName, TEXT("face") ) || StrStr( ptFileName, TEXT("顔") ) )	return MTG_CAT_FACE;
 		if( StrStrI( ptFileName, TEXT("eye") )  || StrStr( ptFileName, TEXT("目") ) )	return MTG_CAT_EYES;
 		if( StrStrI( ptFileName, TEXT("mouth") )|| StrStr( ptFileName, TEXT("口") ) )	return MTG_CAT_MOUTH;
@@ -733,7 +748,7 @@ static VOID MontageLoadAstFile( LPCTSTR ptFullPath, LPCTSTR ptFileName )
 		if( part.iDotW <= 0 || part.iLineH <= 0 )	return;
 
 		MontageSplitEyes( part );
-		part.hThumbBmp = MontageCreateThumbBitmap( part );
+		part.hThumbBmp = NULL;	//	大量プリセットでも起動を高速化しGDI資源を節約するため描画時に遅延生成
 		gvcAllParts.push_back( part );
 	};
 
@@ -811,10 +826,12 @@ static VOID MontageQueryParts( VOID )
 	gvcFilteredIdx.clear();
 	if( !gpMontageDb || !ghMontageWnd )	return;
 
-	INT selCat = (INT)ComboBox_GetCurSel( GetDlgItem( ghMontageWnd, IDC_MTG_CAT ) );
+	INT tabIdx = ghMontageTabWnd ? TabCtrl_GetCurSel( ghMontageTabWnd ) : 0;
+	if( tabIdx < 0 || tabIdx >= MTG_TAB_COUNT )	tabIdx = 0;
+	INT selCat = gTabToCat[tabIdx];
 	INT selDir = (INT)ComboBox_GetCurSel( GetDlgItem( ghMontageWnd, IDC_MTG_DIR ) );
-	if( selCat < 0 )	selCat = 0;
 	if( selDir < 0 )	selDir = 0;
+	if( MTG_CAT_MANPU == selCat || MTG_CAT_FUKIDASHI == selCat )	selDir = 0;
 
 	string sql = "SELECT vec_idx FROM MontageParts WHERE 1=1";
 	if( selCat > 0 )	sql += " AND category = ?1";
@@ -1340,9 +1357,19 @@ static LRESULT CALLBACK MontageCtrlProc( HWND hWnd, UINT msg, WPARAM wParam, LPA
 
 			addCtrl( TEXT("STATIC"), TEXT("選択範囲: 取得中..."), SS_LEFT | SS_CENTERIMAGE, IDC_MTG_INFO );
 
-			hC = addCtrl( TEXT("COMBOBOX"), TEXT(""), CBS_DROPDOWNLIST | WS_VSCROLL, IDC_MTG_CAT );
-			for( INT i = 0; i <= MTG_CAT_OTHER; i++ )	ComboBox_AddString( hC, gatCatNames[i] );
-			ComboBox_SetCurSel( hC, 0 );
+			ghMontageTabWnd = CreateWindowEx( 0, WC_TABCONTROL, TEXT(""),
+				WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | TCS_MULTILINE,
+				0, 0, 100, 48, hWnd, (HMENU)(UINT_PTR)IDC_MTG_TAB, ghMtgInst, NULL );
+			SendMessage( ghMontageTabWnd, WM_SETFONT, (WPARAM)ghUiFont, FALSE );
+			for( INT i = 0; i < MTG_TAB_COUNT; i++ )
+			{
+				TCITEM tci;
+				ZeroMemory( &tci, sizeof(tci) );
+				tci.mask    = TCIF_TEXT;
+				tci.pszText = (LPTSTR)gatCatNames[gTabToCat[i]];
+				TabCtrl_InsertItem( ghMontageTabWnd, i, &tci );
+			}
+			TabCtrl_SetCurSel( ghMontageTabWnd, 0 );
 
 			hC = addCtrl( TEXT("COMBOBOX"), TEXT(""), CBS_DROPDOWNLIST | WS_VSCROLL, IDC_MTG_DIR );
 			for( INT i = 0; i <= MTG_DIR_BACK; i++ )	ComboBox_AddString( hC, gatDirNames[i] );
@@ -1392,7 +1419,6 @@ static LRESULT CALLBACK MontageCtrlProc( HWND hWnd, UINT msg, WPARAM wParam, LPA
 			UINT code = HIWORD( wParam );
 			switch( id )
 			{
-				case IDC_MTG_CAT:
 				case IDC_MTG_DIR:
 					if( CBN_SELCHANGE == code )	MontageQueryParts();
 					break;
@@ -1459,9 +1485,21 @@ static LRESULT CALLBACK MontageCtrlProc( HWND hWnd, UINT msg, WPARAM wParam, LPA
 			ShowWindow( hWnd, SW_HIDE );
 			return 0;
 
+		case WM_NOTIFY:
+		{
+			NMHDR* pnm = (NMHDR*)lParam;
+			if( pnm && pnm->idFrom == IDC_MTG_TAB && pnm->code == TCN_SELCHANGE )
+			{
+				MontageQueryParts();
+				return 0;
+			}
+			break;
+		}
+
 		case WM_DESTROY:
 			gbMtgHiddenByMin = FALSE;
 			ghMontageWnd     = NULL;
+			ghMontageTabWnd  = NULL;
 			ghMontageListWnd = NULL;
 			return 0;
 	}
@@ -1481,17 +1519,33 @@ static VOID MontageLayoutControls( HWND hWnd )
 	MoveWindow( GetDlgItem( hWnd, IDC_MTG_INFO ), pad, 6, cw, 20, TRUE );
 
 	//	フィルタ行1
-	MoveWindow( GetDlgItem( hWnd, IDC_MTG_CAT ),    pad, 30, 108, 180, TRUE );
-	MoveWindow( GetDlgItem( hWnd, IDC_MTG_DIR ),    pad + 114, 30, 86, 180, TRUE );
-	MoveWindow( GetDlgItem( hWnd, IDC_MTG_REG ),    pad + 208, 29, 96, 24, TRUE );
-	MoveWindow( GetDlgItem( hWnd, IDC_MTG_RELOAD ), pad + 310, 29, (cw > 310 ? cw - 310 : 60), 24, TRUE );
+	MoveWindow( GetDlgItem( hWnd, IDC_MTG_DIR ),    pad, 30, 96, 180, TRUE );
+	MoveWindow( GetDlgItem( hWnd, IDC_MTG_REG ),    pad + 104, 29, 96, 24, TRUE );
+	MoveWindow( GetDlgItem( hWnd, IDC_MTG_RELOAD ), pad + 206, 29, 76, 24, TRUE );
 
 	//	フィルタ行2
 	MoveWindow( GetDlgItem( hWnd, IDC_MTG_SYNC ),   pad, 58, 128, 20, TRUE );
 	MoveWindow( GetDlgItem( hWnd, IDC_MTG_STRICT ), pad + 136, 58, 132, 20, TRUE );
 
+	//	カテゴリ専用タブ（漫符・吹き出し含む10タブ・折り返し高さ自動計算）
+	INT tabTop = 82;
+	INT tabH   = 46;
+	if( ghMontageTabWnd )
+	{
+		MoveWindow( ghMontageTabWnd, pad, tabTop, cw, 56, FALSE );
+		INT rows = TabCtrl_GetRowCount( ghMontageTabWnd );
+		if( rows < 1 )	rows = 1;
+		RECT rcItem = { 0, 0, 0, 22 };
+		TabCtrl_GetItemRect( ghMontageTabWnd, 0, &rcItem );
+		INT rowH = rcItem.bottom - rcItem.top;
+		if( rowH < 20 )	rowH = 22;
+		tabH = rows * rowH + 6;
+		if( tabH < 26 )	tabH = 26;
+		MoveWindow( ghMontageTabWnd, pad, tabTop, cw, tabH, TRUE );
+	}
+
 	INT bottomH = 112;
-	INT listTop = 84;
+	INT listTop = tabTop + tabH + 4;
 	INT listH   = h - listTop - bottomH - pad;
 	if( listH < 80 )	listH = 80;
 	MoveWindow( ghMontageListWnd, pad, listTop, cw, listH, TRUE );
@@ -1641,12 +1695,13 @@ static LRESULT CALLBACK MontageListProc( HWND hWnd, UINT msg, WPARAM wParam, LPA
 				for( size_t i = 0; i < gvcFilteredIdx.size(); i++ )
 				{
 					INT vecIdx = gvcFilteredIdx[i];
-					const MONTAGE_PART& part = gvcAllParts[vecIdx];
+					MONTAGE_PART& part = gvcAllParts[vecIdx];
 					INT c = (INT)i % giCols;
 					INT r = (INT)i / giCols;
 					INT x = 4 + c * cellW;
 					INT y = 4 + r * MTG_CARD_H - giScrollPos;
 					if( y + MTG_CARD_H < 0 || y > rc.bottom )	continue;
+					if( !part.hThumbBmp )	part.hThumbBmp = MontageCreateThumbBitmap( part );
 
 					RECT rcCard = { x + 3, y + 3, x + cellW - 3, y + MTG_CARD_H - 3 };
 					BOOLEAN bSel = (vecIdx == giCurPartIdx) ? TRUE : FALSE;
@@ -1887,9 +1942,14 @@ static LRESULT CALLBACK MontageRegProc( HWND hWnd, UINT msg, WPARAM wParam, LPAR
 			addCtrl( TEXT("EDIT"), pCtx->atName, ES_AUTOHSCROLL | WS_TABSTOP, 88, 14, 210, 22, IDC_MREG_NAME );
 
 			addCtrl( TEXT("STATIC"), TEXT("カテゴリ:"), SS_LEFT | SS_CENTERIMAGE, 14, 46, 70, 22, 0 );
-			HWND hCat = addCtrl( TEXT("COMBOBOX"), TEXT(""), CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP, 88, 46, 210, 160, IDC_MREG_CAT );
-			for( INT i = 1; i <= MTG_CAT_OTHER; i++ )	ComboBox_AddString( hCat, gatCatNames[i] );
-			ComboBox_SetCurSel( hCat, (pCtx->iCat >= 1 ? pCtx->iCat - 1 : 0) );
+			HWND hCat = addCtrl( TEXT("COMBOBOX"), TEXT(""), CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP, 88, 46, 210, 200, IDC_MREG_CAT );
+			INT initSel = 1;
+			for( INT i = 1; i < MTG_TAB_COUNT; i++ )
+			{
+				ComboBox_AddString( hCat, gatCatNames[gTabToCat[i]] );
+				if( gTabToCat[i] == pCtx->iCat )	initSel = i - 1;
+			}
+			ComboBox_SetCurSel( hCat, initSel );
 
 			addCtrl( TEXT("STATIC"), TEXT("顔の向き:"), SS_LEFT | SS_CENTERIMAGE, 14, 78, 70, 22, 0 );
 			HWND hDir = addCtrl( TEXT("COMBOBOX"), TEXT(""), CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP, 88, 78, 210, 140, IDC_MREG_DIR );
@@ -1909,7 +1969,7 @@ static LRESULT CALLBACK MontageRegProc( HWND hWnd, UINT msg, WPARAM wParam, LPAR
 				GetWindowText( GetDlgItem( hWnd, IDC_MREG_NAME ), pCtx->atName, MAX_STRING );
 				INT c = (INT)ComboBox_GetCurSel( GetDlgItem( hWnd, IDC_MREG_CAT ) );
 				INT d = (INT)ComboBox_GetCurSel( GetDlgItem( hWnd, IDC_MREG_DIR ) );
-				pCtx->iCat = (c >= 0) ? (c + 1) : MTG_CAT_EYES;
+				pCtx->iCat = (c >= 0 && (c + 1) < MTG_TAB_COUNT) ? gTabToCat[c + 1] : MTG_CAT_EYES;
 				pCtx->iDir = (d >= 0) ? (d + 1) : MTG_DIR_FRONT;
 				pCtx->bAccepted = TRUE;
 				pCtx->bDone     = TRUE;
@@ -2088,7 +2148,8 @@ HRESULT MontageRegisterFromSelection( HWND hPrntWnd )
 
 	CONST TCHAR* catFiles[] = {
 		TEXT("other.ast"), TEXT("face.ast"), TEXT("eyes.ast"), TEXT("mouth.ast"),
-		TEXT("nose.ast"), TEXT("hair.ast"), TEXT("body.ast"), TEXT("other.ast")
+		TEXT("nose.ast"), TEXT("hair.ast"), TEXT("body.ast"), TEXT("other.ast"),
+		TEXT("manpu.ast"), TEXT("fukidashi.ast")
 	};
 	TCHAR atAstPath[MAX_PATH];
 	StringCchCopy( atAstPath, MAX_PATH, gatPartsDir );
